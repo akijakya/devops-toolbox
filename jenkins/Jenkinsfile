@@ -18,21 +18,25 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                sh 'npm install'
+                dir('hello-world') {
+                    sh 'npm ci'
+                }
             }
         }
         stage('Test') {
             steps {
-                sh 'npm test'
+                dir('hello-world') {
+                    sh 'npm test'
+                }
             }
         }
         stage('Deploy docker image') {
             when{
-                branch 'master'
+                branch 'main'
             }
             steps {
                 script {
-                    dockerImage = docker.build registry + ":latest"
+                    dockerImage = docker.build("${registry}:latest", 'hello-world')
                 }
                 script {
                     docker.withRegistry( '', registryCredential ) {
@@ -43,11 +47,11 @@ pipeline {
         }
         stage('Deploy to AWS') {
             when{
-                branch 'master'
+                branch 'main'
             }
             steps {
-                withAWS(credentials:'malachite1 ', region: 'eu-central-1') {
-                sh 'aws s3 cp ./Dockerrun.aws.json \
+                withAWS(credentials: 'malachite1', region: 'eu-central-1') {
+                sh 'aws s3 cp jenkins/Dockerrun.aws.json \
                 s3://$S3_BUCKET/$BUILD_ID/Dockerrun.aws.json'
                 sh 'aws elasticbeanstalk create-application-version \
                 --application-name "$APP_NAME" \
