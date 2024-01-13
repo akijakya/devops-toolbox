@@ -105,3 +105,5 @@ dist
 
 # Terraform
 .terraform*
+*.tfstate
+*.tfstate.*
