@@ -4,11 +4,11 @@ const aws = require("@pulumi/aws");
 const fs = require('fs');
 
 let size = "t2.micro";     // t2.micro is available in the AWS free tier
-let ami = aws.getAmi({
+let ami = aws.ec2.getAmiOutput({
     filters: [{
       name: "name",
     //   values: ["amzn-ami-hvm-*"],
-      values: ["ubuntu/images/hvm-ssd/ubuntu-bionic-18.04-amd64-server*"],
+      values: ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"],
     }],
     // owners: ["137112412989"], // This owner ID is Amazon
     owners: ["099720109477"],
@@ -64,7 +64,7 @@ serverNames.forEach((e) => {
             securityGroups: [ group.name ], // reference the security group resource above
             ami: ami.id,
             userData: userData,
-            keyName: deployer,
+            keyName: deployer.keyName,
             tags: {
                 Name: `akijakya-${e}`,
             },

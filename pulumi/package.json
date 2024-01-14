@@ -2,9 +2,7 @@
     "name": "aws-javascript",
     "main": "index.js",
     "dependencies": {
-        "@pulumi/aws": "^1.0.0",
-        "@pulumi/awsx": "^0.18.10",
-        "@pulumi/pulumi": "^1.0.0",
-        "fs": "0.0.1-security"
+        "@pulumi/aws": "^6.18.0",
+        "@pulumi/pulumi": "^3.101.0"
     }
 }
