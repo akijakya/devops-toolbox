@@ -3,10 +3,19 @@
 # Terraform automatically searches for it when nothing is specified in its default directory
 # If the credentials are in a different directory, you can specify with shared_credentials_file, as well as a custom profile
 
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.32"
+    }
+  }
+}
+
 provider "aws" {
-  profile                 = "default"
-  region                  = "eu-central-1"
-  # shared_credentials_file = "/Users/tf_user/.aws/creds"
+  profile = "default"
+  region  = "eu-central-1"
+  # shared_credentials_files = ["/Users/tf_user/.aws/creds"]
 }
 
 # Connecting via ssh
@@ -20,7 +29,7 @@ resource "aws_key_pair" "terraform-test" {
 resource "aws_security_group" "akijakya-greeter" {
   name        = "akijakya-greeter"
   description = "Sec group for akijakyas greeter terrafrom magic"
-  
+
   ingress {
     from_port   = 22
     to_port     = 22
@@ -50,9 +59,9 @@ resource "aws_security_group" "akijakya-greeter" {
   }
 
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -71,9 +80,9 @@ resource "aws_instance" "prod" {
     source      = "../hello-world"
     destination = "~"
     connection {
-      type = "ssh"
-      host = self.public_ip
-      user = "ubuntu"
+      type        = "ssh"
+      host        = self.public_ip
+      user        = "ubuntu"
       private_key = file("~/Creds/terraform-test")
     }
   }
@@ -82,9 +91,9 @@ resource "aws_instance" "prod" {
   provisioner "remote-exec" {
     script = "scripts/greeter.sh"
     connection {
-      type = "ssh"
-      host = self.public_ip
-      user = "ubuntu"
+      type        = "ssh"
+      host        = self.public_ip
+      user        = "ubuntu"
       private_key = file("~/Creds/terraform-test")
     }
   }
@@ -101,7 +110,7 @@ resource "aws_instance" "prod" {
 # Create 2 another AWS instance but now with the usage of our vars.tf file and looping
 resource "aws_instance" "dev" {
   count         = var.instance_count
-  ami           = lookup(var.ami,var.aws_region)
+  ami           = lookup(var.ami, var.aws_region)
   instance_type = var.instance_type
   key_name      = aws_key_pair.terraform-test.key_name
   user_data     = file(element(var.instance_scripts, count.index))  # The user_data only runs at instance launch time.
@@ -111,7 +120,7 @@ resource "aws_instance" "dev" {
   ]
 
   tags = {
-    Name  = element(var.instance_tags, count.index)  # element syntax: element(list, index)
+    Name = element(var.instance_tags, count.index) # element syntax: element(list, index)
   }
 }
 

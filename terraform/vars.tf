@@ -7,16 +7,16 @@ variable "ami" {
 }
 
 variable "instance_count" {
-  default = "2"
+  default = 2
 }
 
 variable "instance_tags" {
-  type = list(string)
+  type    = list(string)
   default = ["akijakya-test", "akijakya-dev"]
 }
 
 variable "instance_scripts" {
-  type = list(string)
+  type    = list(string)
   default = ["scripts/greeter-github.sh", "scripts/greeter-dockerhub.sh"]
 }
 

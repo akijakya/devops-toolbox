@@ -3,10 +3,19 @@
 # Terraform automatically searches for it when nothing is specified in its default directory
 # If the credentials are in a different directory, you can specify with shared_credentials_file, as well as a custom profile
 
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.32"
+    }
+  }
+}
+
 provider "aws" {
-  profile                 = "default"
-  region                  = "eu-central-1"
-  # shared_credentials_file = "/Users/tf_user/.aws/creds"
+  profile = "default"
+  region  = "eu-central-1"
+  # shared_credentials_files = ["/Users/tf_user/.aws/creds"]
 }
 
 # Connecting via ssh
@@ -20,7 +29,7 @@ resource "aws_key_pair" "terraform-test" {
 resource "aws_security_group" "akijakya-greeter" {
   name        = "akijakya-greeter"
   description = "Sec group for akijakyas greeter terrafrom magic"
-  
+
   ingress {
     from_port   = 22
     to_port     = 22
@@ -43,9 +52,9 @@ resource "aws_security_group" "akijakya-greeter" {
   # }
 
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
@@ -69,6 +78,6 @@ resource "aws_instance" "greeter" {
   }
 }
 
-output "instance_ips" {
-  value = ["${aws_instance.greeter.*.public_ip}"]
+output "instance_ip" {
+  value = aws_instance.greeter.public_ip
 }
