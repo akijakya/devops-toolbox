@@ -1,15 +1,23 @@
-FROM alpine:latest
-
-LABEL maintainer="johndoe@gmail.com"
-
-RUN apk add --update npm
-
-COPY . /src
+# docker build -f docker/Dockerfile hello-world
+FROM node:20-alpine AS deps
 
 WORKDIR /src
 
-RUN npm install
+COPY package*.json ./
 
-EXPOSE 8080
+RUN npm ci --omit=dev
 
-ENTRYPOINT ["node", "./app.js"]
+FROM node:20-alpine
+
+LABEL maintainer="akijakya"
+
+WORKDIR /src
+
+COPY --from=deps /src/node_modules ./node_modules
+COPY . .
+
+USER node
+
+EXPOSE 3000
+
+ENTRYPOINT ["node", "./server.js"]
