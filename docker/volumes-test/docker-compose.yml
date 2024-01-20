@@ -1,5 +1,3 @@
-version: "2.3"
-
 services:
     # If only the internal folder is provided, docker creates a string-named volume outside.
     # Also creates the directory inside if it was non-existent.
