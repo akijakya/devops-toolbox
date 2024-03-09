@@ -1,0 +1,55 @@
+version: '3'
+
+vars:
+  APP_DIR: ../hello-world
+  IMAGE: akijakya/hello-world
+  TAG:
+    sh: git rev-parse --short HEAD
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  install:
+    desc: npm ci, skipped if the lockfile didn't change
+    dir: '{{.APP_DIR}}'
+    sources:
+      - package-lock.json
+    generates:
+      - node_modules/.package-lock.json
+    cmds:
+      - npm ci
+
+  test:
+    desc: run the tests
+    dir: '{{.APP_DIR}}'
+    deps: [install]
+    cmds:
+      - npm test
+
+  build:
+    desc: build the docker image
+    deps: [test]
+    cmds:
+      - docker build -t {{.IMAGE}}:{{.TAG}} -t {{.IMAGE}}:latest {{.APP_DIR}}
+
+  run:
+    desc: 'run it, e.g. task run PORT=8080'
+    deps: [build]
+    vars:
+      PORT: '{{.PORT | default "3000"}}'
+    cmds:
+      - docker run -d --rm --name hello-world -p {{.PORT}}:3000 {{.IMAGE}}:{{.TAG}}
+
+  stop:
+    cmds:
+      - docker stop hello-world
+    ignore_error: true
+
+  clean:
+    deps: [stop]
+    prompt: Remove node_modules and the images?
+    cmds:
+      - rm -rf {{.APP_DIR}}/node_modules
+      - docker rmi {{.IMAGE}}:{{.TAG}} {{.IMAGE}}:latest

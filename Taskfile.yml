@@ -1,0 +1,17 @@
+version: '3'
+
+includes:
+  hello:
+    taskfile: ./taskfile/Taskfile.yml
+    dir: ./taskfile
+
+tasks:
+  lint:
+    desc: lint everything
+    cmds:
+      - hadolint hello-world/Dockerfile docker/Dockerfile
+
+  test:
+    desc: run all tests
+    cmds:
+      - task: hello:test
