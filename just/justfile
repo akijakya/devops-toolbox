@@ -1,0 +1,30 @@
+app_dir := "../hello-world"
+image := "akijakya/hello-world"
+tag := `git rev-parse --short HEAD`
+
+default:
+    @just --list
+
+# npm ci
+install:
+    cd {{app_dir}} && npm ci
+
+# run the tests
+test: install
+    cd {{app_dir}} && npm test
+
+# build the docker image
+build: test
+    docker build -t {{image}}:{{tag}} -t {{image}}:latest {{app_dir}}
+
+# run it, e.g. just run 8080
+run port="3000": build
+    docker run -d --rm --name hello-world -p {{port}}:3000 {{image}}:{{tag}}
+
+stop:
+    -docker stop hello-world
+
+[confirm]
+clean: stop
+    rm -rf {{app_dir}}/node_modules
+    -docker rmi {{image}}:{{tag}} {{image}}:latest
