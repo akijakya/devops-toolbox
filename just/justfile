@@ -28,3 +28,11 @@ stop:
 clean: stop
     rm -rf {{app_dir}}/node_modules
     -docker rmi {{image}}:{{tag}} {{image}}:latest
+
+# no need for && chains with a shebang recipe
+versions:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "node   $(node --version)"
+    echo "npm    $(npm --version)"
+    echo "docker $(docker --version | cut -d' ' -f3 | tr -d ,)"
