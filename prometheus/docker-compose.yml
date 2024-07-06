@@ -19,6 +19,11 @@ services:
     volumes:
       - /:/host:ro,rslave
 
+  hello-world:
+    build: ../hello-world
+    ports:
+      - 3000:3000
+
   grafana:
     image: grafana/grafana:11.1.0
     environment:
