@@ -1,0 +1,39 @@
+groups:
+  - name: basic
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.job }} on {{ $labels.instance }} is down'
+
+      - alert: HostHighCpu
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'CPU usage is {{ $value | humanize }}% on {{ $labels.instance }}'
+
+      - alert: HostLowDisk
+        expr: node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes < 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'less than 10% disk left on {{ $labels.mountpoint }}'
+
+  - name: hello-world
+    rules:
+      - record: job:http_requests:rate5m
+        expr: sum by (job, status) (rate(http_requests_total[5m]))
+
+      - alert: HelloWorldSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="hello-world"}[5m]))) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'p95 latency is {{ $value | humanizeDuration }}'
