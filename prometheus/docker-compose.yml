@@ -7,9 +7,22 @@ services:
       - --web.enable-lifecycle # so curl -X POST localhost:9090/-/reload works
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules:/etc/prometheus/rules:ro
       - prometheus-data:/prometheus
     ports:
       - 9090:9090
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - 9093:9093
+
+  webhook-echo:
+    image: mendhak/http-https-echo:33
+    environment:
+      HTTP_PORT: 8080
 
   node-exporter:
     image: prom/node-exporter:v1.8.1

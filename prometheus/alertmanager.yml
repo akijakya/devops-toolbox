@@ -1,0 +1,22 @@
+route:
+  receiver: default
+  group_by: [alertname, job]
+  group_wait: 30s
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity="critical"
+      receiver: default
+      repeat_interval: 1h
+
+receivers:
+  # nothing real behind it, just to see the payloads
+  - name: default
+    webhook_configs:
+      - url: http://webhook-echo:8080/
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers: [severity="critical"]
+    target_matchers: [severity="warning"]
+    equal: [instance]
