@@ -4,6 +4,7 @@ services:
     volumes:
       # nagios.cfg in the image already has cfg_dir=/opt/nagios/etc/conf.d
       - ./conf.d:/opt/nagios/etc/conf.d:ro
+      - ./plugins:/opt/Custom-Nagios-Plugins:ro
     ports:
       - 8080:80 # nagiosadmin / nagios
 
