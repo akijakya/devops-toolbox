@@ -1,0 +1,18 @@
+filebeat.inputs:
+  - type: filestream
+    id: docker-containers
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    parsers:
+      - container: ~
+
+processors:
+  - add_docker_metadata: ~
+  # skip the stack's own logs
+  - drop_event:
+      when:
+        regexp:
+          container.name: "elasticsearch|logstash|kibana|filebeat"
+
+output.logstash:
+  hosts: ["logstash:5044"]
