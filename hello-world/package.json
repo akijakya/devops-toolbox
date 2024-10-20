@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node --test",
+    "test": "REQUEST_LOGS=off node --test",
     "start": "node server.js"
   },
   "author": "",

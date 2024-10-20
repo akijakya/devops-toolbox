@@ -20,10 +20,22 @@ const httpDuration = new client.Histogram({
 });
 
 app.use((req, res, next) => {
-    const end = httpDuration.startTimer({ method: req.method, route: req.path });
+    const start = process.hrtime.bigint();
     res.on('finish', () => {
-        end();
-        httpRequests.inc({ method: req.method, route: req.path, status: res.statusCode });
+        const seconds = Number(process.hrtime.bigint() - start) / 1e9;
+        // req.path would blow up the label cardinality on random 404s
+        const route = req.route ? req.route.path : 'unmatched';
+        httpDuration.observe({ method: req.method, route }, seconds);
+        httpRequests.inc({ method: req.method, route, status: res.statusCode });
+        if (process.env.REQUEST_LOGS !== 'off') {
+            console.log(JSON.stringify({
+                time: new Date().toISOString(),
+                method: req.method,
+                path: req.path,
+                status: res.statusCode,
+                duration_ms: Math.round(seconds * 1000),
+            }));
+        }
     });
     next();
 });
