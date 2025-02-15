@@ -15,8 +15,8 @@ limitations under the License.
 */
 
 // Package v0 contains API Schema definitions for the webapp v0 API group
-//+kubebuilder:object:generate=true
-//+groupName=webapp.hellofromtheinternet.hu
+// +kubebuilder:object:generate=true
+// +groupName=webapp.hellofromtheinternet.hu
 package v0
 
 import (

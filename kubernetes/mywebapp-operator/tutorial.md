@@ -2,7 +2,7 @@
 
 ## Setting up local dev environment with KIND
 
-After making sure you have the latest kubectl, Docker and Go installed on your machine, and then you can simply install [Kind](https://github.com/kubernetes-sigs/kind) with `GO111MODULE="on" go get sigs.k8s.io/kind@v0.11.0` from your home directory. Make sure you have your kind directory in your PATH in order to run kind commands.
+After making sure you have the latest kubectl, Docker and Go installed on your machine, and then you can simply install [Kind](https://github.com/kubernetes-sigs/kind) with `go install sigs.k8s.io/kind@v0.26.0` from your home directory. Make sure you have your kind directory in your PATH in order to run kind commands.
 
 After you succesfully installed kind, fire up the cluster we use for local development:
 
@@ -10,7 +10,7 @@ After you succesfully installed kind, fire up the cluster we use for local devel
 kind create cluster --config kind-config.yaml
 
 Creating cluster "kind" ...
- ✓ Ensuring node image (kindest/node:v1.21.1) 🖼
+ ✓ Ensuring node image (kindest/node:v1.32.0) 🖼
  ✓ Preparing nodes 📦 📦 📦  
  ✓ Writing configuration 📜 
  ✓ Starting control-plane 🕹️ 
@@ -29,11 +29,11 @@ For this to work, you need a cluster in the clouds and a domain name you own. On
 
 Following [this](https://www.fosstechnix.com/kubernetes-nginx-ingress-controller-letsencrypt-cert-managertls/) tutorial, the steps to create a nginx web app that uses HTTPS:
 
-1) Install nginx-ingress (`kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v0.46.0/deploy/static/provider/cloud/deploy.yaml`) which also creates a LoadBalancer service (`kubectl get services --namespace ingress-nginx`). 
+1) Install nginx-ingress (`kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.12.0/deploy/static/provider/cloud/deploy.yaml`) which also creates a LoadBalancer service (`kubectl get services --namespace ingress-nginx`). 
 
 2) Point the address of the loadbalancer to your domain in the settings of your provider.
 
-3) Install (`kubectl apply -f https://github.com/jetstack/cert-manager/releases/download/v1.3.1/cert-manager.yaml`) and configure the cert-manager, by creating these manifests and then apply them to your cluster:
+3) Install (`kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.17.0/cert-manager.yaml`) and configure the cert-manager, by creating these manifests and then apply them to your cluster:
 
 ### letsencrypt-issuer.yaml
 ```
