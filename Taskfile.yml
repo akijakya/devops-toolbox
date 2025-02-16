@@ -9,9 +9,15 @@ tasks:
   lint:
     desc: lint everything
     cmds:
-      - hadolint hello-world/Dockerfile docker/Dockerfile
+      - hadolint hello-world/Dockerfile docker/Dockerfile kubernetes/mywebapp-operator/Dockerfile
+      - for: [kubernetes/hello-world/overlays/dev, kubernetes/hello-world/overlays/prod, kubernetes/mywebapp-operator/config/default]
+        cmd: kustomize build {{.ITEM}} > /dev/null
+      - for: [prometheus, nagios, elk]
+        cmd: docker compose -f {{.ITEM}}/docker-compose.yml config -q
+      - cd kubernetes/mywebapp-operator && go vet ./...
 
   test:
     desc: run all tests
     cmds:
       - task: hello:test
+      - make -C kubernetes/mywebapp-operator test
