@@ -29,11 +29,25 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  operator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: kubernetes/mywebapp-operator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kubernetes/mywebapp-operator/go.mod
+          cache-dependency-path: kubernetes/mywebapp-operator/go.sum
+      - run: make test
+      - run: git diff --exit-code # generated code is up to date
+
   hadolint:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        dockerfile: [hello-world/Dockerfile, docker/Dockerfile]
+        dockerfile: [hello-world/Dockerfile, docker/Dockerfile, kubernetes/mywebapp-operator/Dockerfile]
     steps:
       - uses: actions/checkout@v4
       - uses: hadolint/hadolint-action@v3.1.0
