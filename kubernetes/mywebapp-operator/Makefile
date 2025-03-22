@@ -67,6 +67,13 @@ docker-build: test ## Build docker image with the manager.
 docker-push: ## Push docker image with the manager.
 	docker push ${IMG}
 
+license-check: licensei ## Check dependency licenses and file headers.
+	$(LICENSEI) check
+	$(LICENSEI) header
+
+license-cache: licensei ## Refresh .licensei.cache.json.
+	$(LICENSEI) cache
+
 ##@ Deployment
 
 install: manifests kustomize ## Install CRDs into the K8s cluster specified in ~/.kube/config.
@@ -102,12 +109,14 @@ $(LOCALBIN):
 KUSTOMIZE ?= $(LOCALBIN)/kustomize
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen
 ENVTEST ?= $(LOCALBIN)/setup-envtest
+LICENSEI ?= $(LOCALBIN)/licensei
 
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.6.0
 CONTROLLER_TOOLS_VERSION ?= v0.17.2
 # setup-envtest from the release-0.20 branch (controller-runtime v0.20.2)
 ENVTEST_VERSION ?= v0.0.0-20250209161756-52b17917caa9
+LICENSEI_VERSION ?= v0.9.0
 
 .PHONY: kustomize
 kustomize: $(KUSTOMIZE) ## Download kustomize locally if necessary.
@@ -123,6 +132,11 @@ $(CONTROLLER_GEN): $(LOCALBIN)
 envtest: $(ENVTEST) ## Download setup-envtest locally if necessary.
 $(ENVTEST): $(LOCALBIN)
 	$(call go-install-tool,$(ENVTEST),sigs.k8s.io/controller-runtime/tools/setup-envtest,$(ENVTEST_VERSION))
+
+.PHONY: licensei
+licensei: $(LICENSEI) ## Download licensei locally if necessary.
+$(LICENSEI): $(LOCALBIN)
+	$(call go-install-tool,$(LICENSEI),github.com/goph/licensei/cmd/licensei,$(LICENSEI_VERSION))
 
 # go-install-tool will 'go install' any package with custom target and name of binary, if it doesn't exist
 # $1 - target path with name of binary
