@@ -1,0 +1,15 @@
+# tilt up -f tilt/Tiltfile, against a local cluster (kind, docker-desktop, ...)
+
+docker_build(
+    'ghcr.io/akijakya/hello-world',
+    '../hello-world',
+    ignore=['test', 'node_modules'],
+)
+
+k8s_yaml(kustomize('../kubernetes/hello-world/overlays/dev'))
+
+k8s_resource(
+    'hello-world',
+    port_forwards='3030:3000',
+    labels=['app'],
+)
