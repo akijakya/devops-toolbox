@@ -13,3 +13,12 @@ k8s_resource(
     port_forwards='3030:3000',
     labels=['app'],
 )
+
+# reruns on every change, shows up next to the app in the UI
+local_resource(
+    'unit-tests',
+    cmd='npm test',
+    dir='../hello-world',
+    deps=['../hello-world/routes.js', '../hello-world/test'],
+    labels=['test'],
+)
