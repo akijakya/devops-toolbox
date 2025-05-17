@@ -1,0 +1,42 @@
+kind: Build
+type: container
+name: hello-world
+source:
+  path: ../hello-world
+
+---
+kind: Deploy
+type: kubernetes
+name: hello-world
+dependencies: [build.hello-world]
+spec:
+  kustomize:
+    path: ../kubernetes/hello-world/overlays/dev
+  # swap the image for the one garden just built
+  patchResources:
+    - kind: Deployment
+      name: hello-world
+      patch:
+        spec:
+          template:
+            spec:
+              containers:
+                - name: hello-world
+                  image: ${actions.build.hello-world.outputs.deployment-image-id}
+  defaultTarget:
+    kind: Deployment
+    name: hello-world
+  portForwards:
+    - name: http
+      resource: Service/hello-world
+      targetPort: 80
+      localPort: 3030
+
+---
+kind: Test
+type: exec
+name: hello-world-unit
+source:
+  path: ../hello-world
+spec:
+  command: [sh, -c, "npm ci && npm test"]
