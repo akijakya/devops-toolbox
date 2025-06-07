@@ -1,0 +1,15 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: toolbox
+  namespace: argocd
+spec:
+  description: stuff from devops-toolbox
+  sourceRepos:
+    - https://github.com/akijakya/devops-toolbox.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: hello-*
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
