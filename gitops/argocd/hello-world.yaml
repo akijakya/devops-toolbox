@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: hello-world
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - list:
+        elements:
+          - env: dev
+            autoSync: true
+          - env: prod
+            autoSync: false # prod gets synced by hand
+  template:
+    metadata:
+      name: 'hello-world-{{.env}}'
+    spec:
+      project: toolbox
+      source:
+        repoURL: https://github.com/akijakya/devops-toolbox.git
+        targetRevision: main
+        path: 'kubernetes/hello-world/overlays/{{.env}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'hello-{{.env}}'
+  templatePatch: |
+    {{- if .autoSync }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+    {{- end }}
