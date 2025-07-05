@@ -1,0 +1,30 @@
+# flux install && kubectl apply -f gitops/flux/
+# (on its own cluster, not next to argocd)
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: devops-toolbox
+  namespace: flux-system
+spec:
+  interval: 5m
+  url: https://github.com/akijakya/devops-toolbox.git
+  ref:
+    branch: main
+  ignore: |
+    /*
+    !/kubernetes/hello-world
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: hello-world-prod
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: devops-toolbox
+  path: ./kubernetes/hello-world/overlays/prod
+  prune: true
+  wait: true
+  timeout: 2m
