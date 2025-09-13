@@ -1,0 +1,110 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommitTypeAll(chore)"
+  ],
+  "timezone": "Europe/Budapest",
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "labels": [
+    "dependencies"
+  ],
+  "postUpdateOptions": [
+    "gomodTidy"
+  ],
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/^kubernetes/hello-world/.+\\.yaml$/"
+    ]
+  },
+  "argocd": {
+    "managerFilePatterns": [
+      "/^gitops/argocd/.+\\.yaml$/"
+    ]
+  },
+  "flux": {
+    "managerFilePatterns": [
+      "/^gitops/flux/.+\\.yaml$/"
+    ]
+  },
+  "packageRules": [
+    {
+      "description": "dependabot does these",
+      "matchManagers": [
+        "github-actions",
+        "npm"
+      ],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": [
+        "docker.elastic.co/**"
+      ],
+      "groupName": "elastic stack"
+    },
+    {
+      "matchPackageNames": [
+        "prom/**",
+        "grafana/**"
+      ],
+      "groupName": "monitoring images"
+    },
+    {
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "k8s.io/**",
+        "sigs.k8s.io/controller-runtime"
+      ],
+      "groupName": "kubernetes go deps"
+    },
+    {
+      "matchManagers": [
+        "docker-compose"
+      ],
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "automerge": true
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/mywebapp-operator/Makefile$/"
+      ],
+      "matchStrings": [
+        "KUSTOMIZE_VERSION \\?= (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "go",
+      "depNameTemplate": "sigs.k8s.io/kustomize/kustomize/v5",
+      "description": "tool versions in the operator Makefile"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/mywebapp-operator/Makefile$/"
+      ],
+      "matchStrings": [
+        "CONTROLLER_TOOLS_VERSION \\?= (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "go",
+      "depNameTemplate": "sigs.k8s.io/controller-tools"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/mywebapp-operator/Makefile$/"
+      ],
+      "matchStrings": [
+        "LICENSEI_VERSION \\?= (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "go",
+      "depNameTemplate": "github.com/goph/licensei"
+    }
+  ]
+}
