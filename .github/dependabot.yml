@@ -1,3 +1,4 @@
+# renovate.json takes care of the rest
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,35 +10,10 @@ updates:
         patterns: ['*']
 
   - package-ecosystem: npm
-    directory: /hello-world
+    directories: [/hello-world, /pulumi]
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
-
-  - package-ecosystem: npm
-    directory: /pulumi
-    schedule:
-      interval: monthly
     groups:
       pulumi:
         patterns: ['@pulumi/*']
-
-  - package-ecosystem: docker
-    directory: /hello-world
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: docker
-    directory: /docker
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: terraform
-    directory: /terraform
-    schedule:
-      interval: monthly
-
-  - package-ecosystem: terraform
-    directory: /terraform-single
-    schedule:
-      interval: monthly
+    open-pull-requests-limit: 5
