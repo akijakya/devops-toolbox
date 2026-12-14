@@ -20,8 +20,8 @@ jobs:
       run:
         working-directory: hello-world
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -35,8 +35,8 @@ jobs:
       run:
         working-directory: kubernetes/mywebapp-operator
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: kubernetes/mywebapp-operator/go.mod
           cache-dependency-path: kubernetes/mywebapp-operator/go.sum
@@ -49,8 +49,8 @@ jobs:
       matrix:
         dockerfile: [hello-world/Dockerfile, docker/Dockerfile, kubernetes/mywebapp-operator/Dockerfile]
     steps:
-      - uses: actions/checkout@v4
-      - uses: hadolint/hadolint-action@v3.1.0
+      - uses: actions/checkout@v7
+      - uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: ${{ matrix.dockerfile }}
           config: .hadolint.yaml
@@ -59,10 +59,10 @@ jobs:
     needs: [hello-world, hadolint]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
       # just checking that it builds
-      - uses: docker/build-push-action@v5
+      - uses: docker/build-push-action@v7
         with:
           context: hello-world
           push: false
